@@ -1171,7 +1171,7 @@ function renderTables(){
   const revRows = (key, dir) => rev.slice().sort((a,b)=>{ const x=a[key], y=b[key]; if(x==null) return 1; if(y==null) return -1; return (x-y)*dir; });
   let sortKey = 2, dir = -1;
   const revTable = () => `<table><thead><tr><th>公司</th><th>代號</th>
-      <th class="s n" data-k="2">9 月營收(億)${sortKey===2?(dir<0?"↓":"↑"):""}</th><th class="s n" data-k="3">月增${sortKey===3?(dir<0?"↓":"↑"):""}</th>
+      <th class="s n" data-k="2">11 月營收(億)${sortKey===2?(dir<0?"↓":"↑"):""}</th><th class="s n" data-k="3">月增${sortKey===3?(dir<0?"↓":"↑"):""}</th>
       <th class="s n" data-k="4">年增${sortKey===4?(dir<0?"↓":"↑"):""}</th><th>備註</th></tr></thead><tbody>
       ${revRows(sortKey,dir).map(r=>`<tr class="${PRICES[r[1]]?'clk':''}" data-c="${r[1]}"><td>${esc(r[0])}</td><td class="mute">${r[1]}</td><td class="n">${fmt(r[2])}</td>
         <td class="n ${cls(r[3])}">${pct(r[3])}</td><td class="n ${cls(r[4])}">${pct(r[4])}</td><td class="mute">${esc(r[5])}</td></tr>`).join("")}</tbody></table>`;
@@ -1186,7 +1186,7 @@ function renderTables(){
     ${WL.filter(s=>s.eps26!=="—"||s.revenue!=="—"||s.eps!=="—").map(s=>`<tr class="clk" data-c="${s.code}"><td><b>${esc(s.name)}</b> <span class="mute">${s.code}</span></td>
       <td>${esc(s.revenue)}</td><td>${esc(s.eps)}</td><td class="n">${esc(s.eps26)}</td><td class="n">${esc(s.eps27)}</td><td>${esc(s.target)}</td></tr>`).join("")}</tbody></table>
     <div class="note">單位:元。預估日期不一,部分已落後股價(如台塑);「一家機構」數字可信度較低。</div>
-    <h2 class="sec">焦點股 9 月營收(點欄位排序)</h2>
+    <h2 class="sec">焦點股 11 月營收(點欄位排序)</h2>
     <div id="revbox">${revTable()}</div>
     <div class="note">數字引自媒體報導。紅色為成長、綠色為衰退。</div>`;
   const root = $("#tables");
