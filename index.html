@@ -1816,7 +1816,7 @@ async function renderArena(){
   });
   // 一、戰績(已結算的週)
   const doneWeeks = A.weeks.filter(w => w.players && Object.values(w.players).some(p => p.report));
-  const boards = doneWeeks.map(w => {
+  const boardList = doneWeeks.map(w => {
     const rows = Object.entries(w.players).filter(([n,p]) => p.report).map(([n,p]) => ({name:n, p, rep:p.report.ret, eq:p._calc.eq}))
       .sort((a,b) => b.rep - a.rep);
     return `<h2 class="sec">${esc(w.label)}戰績(${esc(w.base.slice(5))} 收盤 → ${esc(w.end.slice(5))} 收盤)</h2>
@@ -1825,9 +1825,10 @@ async function renderArena(){
         <td class="n ${cls(r.rep)}"><b>${pct(r.rep)}</b></td><td class="n ${cls(r.eq)}">${pcl(r.eq)}</td>
         <td>${esc(r.p.report.best[0])} <span class="${cls(r.p.report.best[1])}">${pct(r.p.report.best[1])}</span></td>
         <td>${esc(r.p.report.worst[0])} <span class="${cls(r.p.report.worst[1])}">${pct(r.p.report.worst[1])}</span></td>
-        <td class="mute">${r.p.picks.length} 檔</td></tr>`).join("")}</tbody></table></div>
-      <div class="note">「本站等權重算」用本系統的收盤價、假設各檔等權;公布值的實際持股比重未揭露,所以兩者會有差異(例如持股集中在最看好標的時)。個股報酬與公布的最佳、最差一檔幾乎一致,可作為資料驗證。</div>`;
-  }).join("");
+        <td class="mute">${r.p.picks.length} 檔</td></tr>`).join("")}</tbody></table></div>`;
+  }).reverse();   // 由新到舊
+  const boardNote = '<div class="note">「本站等權重算」用本系統的收盤價、假設各檔等權;公布值的實際持股比重未揭露,所以兩者會有差異(例如持股集中在最看好標的時)。</div>';
+  const boards = boardList.length ? boardList[0] + boardNote + (boardList.length > 1 ? `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">看更早的 ${boardList.length-1} 週戰績</summary>${boardList.slice(1).join("")}</details>` : "") : "";
   // 二、本週布局(最新一週)
   const cur = A.weeks[A.weeks.length-1], prev = A.weeks.length > 1 ? A.weeks[A.weeks.length-2] : null;
   const roleOrder = ["周冠軍","衛冕者","挑戰者"];
@@ -1874,16 +1875,15 @@ async function renderArena(){
     detail = `<h2 class="sec">${esc(lastDone.label)}個股漲跌明細(依漲幅排序)</h2>
       <div class="tbl"><table><thead><tr><th>個股</th><th>擂台主</th><th class="n">${esc(lastDone.base.slice(5))} 收盤</th><th class="n">${esc(lastDone.end.slice(5))} 收盤</th><th class="n">漲跌</th></tr></thead><tbody>
       ${all.map(r=>`<tr class="clk" data-c="${esc(r.c)}"><td><b>${esc(r.n)}</b> <span class="mute">${esc(r.c)}</span></td><td>${esc(r.who)}</td>
-        <td class="n">${r.x?fmt(r.x.b):"—"}</td><td class="n">${r.x&&r.x.r!=null?fmt(r.x.e):"—"}</td><td class="n ${cls(r.x&&r.x.r)}">${r.x&&r.x.r!=null?pct(r.x.r):'<span class="mute">無資料</span>'}</td></tr>`).join("")}</tbody></table></div>
-      <div class="note">信昌電因現金減資停止交易,沒有可用價格,未列入重算。</div>`;
+        <td class="n">${r.x?fmt(r.x.b):"—"}</td><td class="n">${r.x&&r.x.r!=null?fmt(r.x.e):"—"}</td><td class="n ${cls(r.x&&r.x.r)}">${r.x&&r.x.r!=null?pct(r.x.r):'<span class="mute">無資料</span>'}</td></tr>`).join("")}</tbody></table></div>`;
   }
   el.innerHTML = `
     <div class="note" style="margin:0 0 8px"><b>${esc(A.season)}</b> · ${esc(A.about)} 以下由我依經濟日報〈台股擂台〉每週文章整理(用自己的話,不抄錄原文),報酬以本系統收盤價重算;不構成買賣建議。</div>
-    ${boards}
     <h2 class="sec">${esc(cur.label)}布局(${esc(cur.published.slice(5))} 公布;基準 ${esc(cur.base.slice(5))} 收盤)</h2>
     <div class="note" style="margin:0 0 8px">${esc(cur.note||"")} ★ 為擂台主自選的「最佳一檔」;「自選」代表也在你的自選股內。點列可看 K 線。</div>
     ${cards}
     ${consensus}
+    ${boards}
     ${detail}`;
 }
 $("#arena").addEventListener("click", e => {
